@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0d14">
+<title>CastingATL App</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z2EHHZB677"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Z2EHHZB677');
+</script>
+
+<style>
+  :root {
+    --bg: #0b0d14;
+    --surface: rgba(255,255,255,0.05);
+    --surface-hover: rgba(255,255,255,0.09);
+    --border: rgba(255,255,255,0.09);
+    --text: #f3f4f8;
+    --muted: #9aa1b5;
+    --accent: #ff7a3d;
+    --accent-2: #8b5cf6;
+    --accent-3: #22d3ee;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(60% 40% at 15% 0%, rgba(139,92,246,0.28), transparent 70%),
+      radial-gradient(50% 35% at 90% 10%, rgba(255,122,61,0.18), transparent 70%),
+      radial-gradient(50% 40% at 50% 100%, rgba(34,211,238,0.10), transparent 70%);
+  }
+  a { color: inherit; text-decoration: none; }
+
+  #casting-app-wrapper { max-width: 1160px; margin: 0 auto; padding: 0 16px 40px; }
+
+  /* Top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    margin: 0 -16px; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(11,13,20,0.72);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center; font-size: 20px;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    box-shadow: 0 6px 20px rgba(139,92,246,0.35);
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+  .live {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; color: #4ade80;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25);
+  }
+  .live i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: pulse 1.8s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)} 70%{box-shadow:0 0 0 8px rgba(74,222,128,0)} 100%{box-shadow:0 0 0 0 rgba(74,222,128,0)} }
+
+  /* Hero */
+  .hero { display: grid; gap: 20px; padding: 28px 0 8px; }
+  .hero-copy h2 {
+    margin: 0 0 12px; font-size: clamp(28px, 5vw, 46px); line-height: 1.08;
+    font-weight: 800; letter-spacing: -0.03em;
+  }
+  .grad {
+    background: linear-gradient(90deg, var(--accent), #ffb36b 40%, var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-copy p { margin: 0 0 18px; color: var(--muted); font-size: 15px; max-width: 520px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .chip {
+    font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: #dfe3ef;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-primary, .btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-weight: 700; font-size: 14px; padding: 13px 20px; border-radius: 14px;
+    transition: transform .15s, box-shadow .15s, background .15s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #ff4d6d);
+    box-shadow: 0 10px 28px rgba(255,98,70,0.35); color: #fff;
+  }
+  .btn-ghost { background: var(--surface); border: 1px solid var(--border); }
+  .btn-primary:hover, .btn-ghost:hover { transform: translateY(-2px); }
+  .btn-ghost:hover { background: var(--surface-hover); }
+
+  .video-card {
+    position: relative; aspect-ratio: 16 / 9; width: 100%;
+    border-radius: 22px; overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 6px rgba(255,255,255,0.03);
+    background: #000;
+  }
+  .video-card iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* Quick actions */
+  .section { margin-top: 36px; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .section-head h2, .section-head h3 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+  .tag {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--accent);
+  }
+
+  .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .action {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 16px; border-radius: var(--radius);
+    background: var(--surface); border: 1px solid var(--border);
+    transition: transform .18s, background .18s, border-color .18s;
+    min-height: 98px;
+  }
+  .action:hover { transform: translateY(-3px); background: var(--surface-hover); border-color: rgba(255,255,255,0.2); }
+  .action .ico {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-size: 18px;
+    background: var(--c, var(--accent-2));
+  }
+  .action span.label { font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .c-red    { --c: linear-gradient(135deg,#f43f5e,#be123c); }
+  .c-blue   { --c: linear-gradient(135deg,#38bdf8,#2563eb); }
+  .c-orange { --c: linear-gradient(135deg,#fb923c,#ea580c); }
+  .c-green  { --c: linear-gradient(135deg,#34d399,#059669); }
+  .c-purple { --c: linear-gradient(135deg,#a78bfa,#6d28d9); }
+
+  /* Card carousels */
+  .card-list {
+    display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 14px;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent;
+  }
+  .card {
+    flex: 0 0 170px; scroll-snap-align: start;
+    border-radius: var(--radius); overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border);
+    transition: transform .18s, border-color .18s, background .18s;
+  }
+  .card:hover { transform: translateY(-4px); background: var(--surface-hover); border-color: rgba(255,255,255,0.22); }
+  .card .thumb { height: 96px; background: #fff; overflow: hidden; }
+  .card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-info { padding: 12px; }
+  .card-info h3 { margin: 0; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-info p { margin: 3px 0 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* News feed */
+  .news {
+    border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border);
+    padding: 6px 18px;
+  }
+  .news ul { list-style: none; margin: 0; padding: 0; }
+  .news li { border-bottom: 1px solid var(--border); }
+  .news li:last-child { border-bottom: 0; }
+  .news li a {
+    display: flex; gap: 12px; align-items: center; padding: 13px 0;
+    font-size: 14px; font-weight: 500; color: #e6e9f4;
+    transition: color .15s, transform .15s;
+  }
+  .news li a::before { content: "→"; color: var(--accent); font-weight: 700; flex: none; }
+  .news li a:hover { color: #fff; transform: translateX(3px); }
+  .news .loading { color: var(--muted); font-size: 14px; padding: 14px 0; }
+
+  hr { border: 0; border-top: 1px solid var(--border); margin: 36px 0 0; }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 28px 0 8px; }
+  footer a { text-decoration: underline; text-underline-offset: 3px; }
+  footer .links { margin-top: 6px; }
+
+  /* Desktop */
+  @media (min-width: 820px) {
+    .hero { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 40px; padding-top: 48px; }
+    .actions { grid-template-columns: repeat(4, 1fr); }
+    .card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); overflow: visible; }
+    .card { flex: none; }
+    .card .thumb { height: 108px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+
+<body>
+<div id="casting-app-wrapper">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🎞️</div>
+      <div>
+        <h1>Casting ATL</h1>
+        <p>Latest Casting Notices</p>
+      </div>
+    </div>
+    <div class="live"><i></i> Updated daily</div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-copy">
+      <h2>Get cast in <span class="grad">Atlanta</span> &amp; beyond.</h2>
+      <p>Fresh casting calls for TV, movies, UGC, and commercials — all in one place.</p>
+      <div class="chips">
+        <span class="chip">🎭 Actors</span>
+        <span class="chip">📱 Influencers</span>
+        <span class="chip">📸 Models</span>
+        <span class="chip">👥 Extras</span>
+      </div>
+      <div class="cta-row">
+        <a class="btn-primary" href="https://talentsearchagency.blogspot.com/p/casting-atl-app.html">Browse Casting Calls →</a>
+        <a class="btn-ghost" href="https://georgia.org/industries/film/now-filming">Now Filming</a>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <iframe id="randomVideo" src="" title="Featured video" allowfullscreen loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <!-- Quick actions -->
+  <section class="section">
+    <div class="section-head"><h2>Quick Actions</h2></div>
+    <div class="actions" id="actions"></div>
+  </section>
+
+  <!-- Card sections -->
+  <section class="section">
+    <div class="section-head"><h2>Atlanta Casting Companies</h2><span class="tag">Featured</span></div>
+    <div class="card-list" id="atl"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>More Opportunities</h2><span class="tag">Featured</span></div>
+    <div class="card-list" id="more"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Tennessee</h2><span class="tag">Featured</span></div>
+    <div class="card-list" id="tn"></div>
+  </section>
+
+  <!-- News -->
+  <section class="section">
+    <div class="section-head"><h2>Latest Casting News</h2><span class="tag">Live</span></div>
+    <div class="news">
+      <ul id="newsList"><li class="loading">Loading latest posts…</li></ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Additional Resources</h2></div>
+    <div class="card-list" id="extra"></div>
+  </section>
+
+  <hr>
+
+  <!-- Directory -->
+  <section class="section">
+    <div class="section-head"><h2>Explore</h2></div>
+    <div class="actions" id="directory"></div>
+  </section>
+
+  <footer>
+    © 2026 CastingATL · <a href="https://livedatalink.com" target="_blank" rel="noopener">LiveDataLink.com</a>
+    <div class="links"><a href="mailto:support@bigtopapps.com">Contact Us</a></div>
+  </footer>
+</div>
+
+<script>
+  // ---------- Random featured video ----------
+  const videos = ["8cvDjDfVqow","Sp7L9SS3jc0","htwkhrI9La4","LQ23xx8_7J0","Gay4AsxBD00"];
+  document.getElementById("randomVideo").src =
+    "https://www.youtube.com/embed/" + videos[Math.floor(Math.random() * videos.length)];
+
+  // ---------- Helpers ----------
+  const BLOG = "https://talentsearchagency.blogspot.com";
+  const IMG_A = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg7xwNo_hO5tWczAr5QbWm-SX2_2QYLfqVsqUAn32L4hdABz6imq1W59vmtSH8oZsLRlCwDA7tY3THqlw-3yWgF8x0-uxQBAa3cAYbwhEjbxJUkzfuNrcvUP0cKDaa_LbJ-hhJT1AeBj2uJZF0Kbyb0AP_i4T3xjE3eeVaO2bsIFMjEBDn743q6dzCmyae2/s200/image.png";
+  const IMG_B = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjUI36SZNjQP5UPLLfAFsMHtE2158NXUOkY9KAH_Xmq8eErs_RmDhvwXMnAOiO-rMbalhp0MfeR3JGt9JZTyEAXrN8BvJj8V6uL79zuy29rRt7Q0WsL9CqiSDywRD7s2l_N7lC_t7Op5CgEXMY9lLA12ntxId-QeUZ51ZuMODskhrwDXnwHMcXgspe2PCp3/s200/Screenshot%202023-10-11%20at%204.53.46%E2%80%AFAM.png";
+  const IMG_C = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEghT0NnjsyVjTvY37LnUBYY0nOVm-SccujoSBgbPgxaXm9GETf7gUH8N1qcHgh4-OVg1W_WXxrRRKT5qru_fKhwUBcYInusFuIT4pMvPNrV6Tk4LLVENvxG8JBeYxXkNtQRBATrO9BGm_xP22D44ScYWy5hY904lpkHA2CamZZ0bLwJeTCbzeWJpjNEFs0B/s200-rw/Screenshot%202023-12-15%20at%2011.43.58%E2%80%AFAM.png";
+  const IMG_D = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjNpBfgy_QPUvFJhyEnH-87m-9ZTC59J-1i63OaLDhVFMJlpUfm9GmEHAx2NKxo6ZdNgsZM5WeQaq8TRTIiISPqFQSZG9SIVVO_EOcSnkLx-rAee0pm08H5ETCRfWb0xHoBcAqcW0HfR2qDzPLzspmQwzeCHwVfnwXy9weaVKuRsmQ68ixW7LO6ZyHjmg7t/w83-h66-p-k-no-nu/Screenshot%202023-10-11%20at%205.21.29%E2%80%AFAM.png";
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  function renderCards(id, items) {
+    document.getElementById(id).innerHTML = items.map(c => `
+      <a href="${esc(c.href)}" class="card">
+        <div class="thumb"><img src="${esc(c.img)}" alt="${esc(c.title)}" loading="lazy"></div>
+        <div class="card-info"><h3>${esc(c.title)}</h3><p>${esc(c.sub)}</p></div>
+      </a>`).join("");
+  }
+  function renderActions(id, items) {
+    document.getElementById(id).innerHTML = items.map(a => `
+      <a class="action ${a.c}" href="${esc(a.href)}">
+        <span class="ico">${a.i}</span><span class="label">${a.t}</span>
+      </a>`).join("");
+  }
+
+  // ---------- Quick actions ----------
+  renderActions("actions", [
+    {t:"All Casting Calls",   i:"🎬", c:"c-red",    href:BLOG+"/p/casting-atl-app.html"},
+    {t:"Casting Updates",     i:"🔔", c:"c-blue",   href:BLOG+"/p/casting-atl-app.html"},
+    {t:"Jobs &amp; Remote Work", i:"💼", c:"c-purple", href:"https://hiring.cafe/"},
+    {t:"Content Creators Form", i:"🎥", c:"c-orange", href:BLOG+"/2025/03/casting-atl-content-creators.html"},
+    {t:"Brands Signup Form",  i:"🏷️", c:"c-orange", href:BLOG+"/2025/08/casting-atl-brands-signup-form.html"},
+    {t:"Movie Trailers",      i:"🍿", c:"c-blue",   href:"https://videorival.com/mediahub.php"},
+    {t:"Submit UGC",          i:"📤", c:"c-green",  href:"https://livedatalink.com/creators-share-and-earn"},
+    {t:"Now Filming",         i:"🎞️", c:"c-red",    href:"https://georgia.org/industries/film/now-filming"}
+  ]);
+
+  // ---------- Atlanta companies ----------
+  renderCards("atl", [
+    {title:"Atlanta Casting Updates", sub:"Latest casting calls", href:BLOG+"/2023/11/atlanta-casting-updates-atlanta-updated.html", img:IMG_A},
+    {title:"Catrett Locke Casting", sub:"Professional Casting Company", href:BLOG+"/2023/09/catrett-locke-casting-atlanta-updated.html", img:"https://blogger.googleusercontent.com/img/a/AVvXsEgzIZR0fOcJpbBZWqrj0n1OYNagD2aeDYqGkAwp34IT2UzmN8S8Oh9jMH0ZsbQdftxOxF08Hb_s1oagW8Hdg6rgK8ILf_1BFaL0sDR3G7ajoh2IjbfisX_8fBbmW_rMsFcSukBtFf_JUsxw04kguklY9pDn2I5A1YddxNQkGjrrEi7SMi3XoPgrDsJ90jwc"},
+    {title:"Rose Locke Casting", sub:"Professional Casting Company", href:BLOG+"/2026/02/rose-locke-casting-atlanta-updated.html", img:IMG_B},
+    {title:"OnLocation Casting", sub:"Professional Casting Company", href:BLOG+"/2026/02/onlocation-casting-atlanta-updated.html", img:IMG_B},
+    {title:"TaylorMade Casting", sub:"Film & TV opportunities", href:BLOG+"/2023/12/taylormade-casting-atlanta-updated.html", img:IMG_C},
+    {title:"CAB Castings LLC", sub:"Commercial casting", href:BLOG+"/2023/12/cab-casting-atlanta-updated.html", img:IMG_C},
+    {title:"Tona B. Dalquist Casting", sub:"Experienced casting director", href:BLOG+"/2023/12/tona-b-dahlquist-casting-calls-atlanta.html", img:IMG_C},
+    {title:"Hylton Casting", sub:"Quality casting calls", href:BLOG+"/2023/10/hylton-casting-atlanta-updated.html", img:"https://blogger.googleusercontent.com/img/a/AVvXsEiFCf16bsdhvLKpW_uuOiE-T4F83481v8UtzZbR6Fa3wJC5mx7wk_iJIxzwAs1dUpEmd7BUvFEmEbKA2g7Y2rlEHiYcQ7suMl0G6f722DRKuS31ZmNMit6zp_AE4LC4KdoGcXD51t1nJit9KTZt8RT13NVrO-VGL2H-peBfck0xkAH5Ok3tA9TwPH_PaduJ"}
+  ]);
+
+  // ---------- More opportunities ----------
+  renderCards("more", [
+    {title:"Gage Talent ATLANTA", sub:"Industry professional", href:"https://www.gagetalent.com/casting.php?city=atlanta", img:IMG_A},
+    {title:"Bill Marinella Casting", sub:"Industry professional", href:BLOG+"/2023/09/bill-marinella-casting-atlanta-updated.html", img:"https://blogger.googleusercontent.com/img/a/AVvXsEj6J4cDZQDc4omAKNnYQM_5WNBL9TfvjOEdgUbleEjdCOF26tfYcnPIwuvqBBRwZomkYZh6GA8-m4oKX_LbWShzIxb8rDxLr_7JObqSQAPHF1LRaZC2ZakfSTZhD3wj0CN_MZ7yXXJUeGAIY1xgKzwgB2oNqVO-K0bpr9CbUlDLwIsT-qo4vdk3PjAoqLdy"},
+    {title:"Crazy Legs Productions", sub:"Production casting", href:BLOG+"/2023/12/crazy-legs-productions-atlanta-updated.html", img:IMG_C},
+    {title:"Christopher Gray Casting", sub:"CGC - Professional services", href:BLOG+"/2023/10/christopher-gray-casting-cgc-atlanta.html", img:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhuMaphQjW9EUrAgStHyxhjg54amyEjHSG-5knJYOdmzEz3KGopMA6klaDY4s7C0h6n800vuswlCsyStz2fCdBIm18sunC7uoos3_I0z0wn3KwvGQmULCrgKtob_DpySYNINihkaj6szedHZuQhrweEyspCZcibnw32s5J7tItipig6D1r3d3ckQjfSqlqN/w83-h66-p-k-no-nu/1391582_694184177272998_457036746_n.jpg"},
+    {title:"The Extra Bad Group", sub:"Background casting", href:BLOG+"/2023/10/the-extra-bad-group-atlanta-updated.html", img:"https://blogger.googleusercontent.com/img/a/AVvXsEi6Xpdif85glQeeDC93_S9xdnAdTDGIhCulpEShbx5ZR9am84Du06lOWdN4KecHa3NqiDahvcAmuwfIdzOISIulQpLrm2bxduFGjNtX3ro0PDXUYWsv4o6xoeBWsKmSd8C6AocZHcCqAtsD5TssFaIdL7gnU3i64roiFohXjNNOn5BiC_WICkEEEFhyGCc6"},
+    {title:"Cherrix Casting ATL", sub:"Local casting opportunities", href:BLOG+"/2023/10/cherrix-casting-atl-atlanta-updated.html", img:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjCDPBpJlRaZxRMwp8bAOh0q4GljzDE3qTtt-yq2Y6qVlIcDJmuas4y4oO7mMYTOk-mOxhSKqKYetSUnbXhOMaFIeG7WzpRwFiGgg8sMZ6wOyBRNjC3Ah9zFyijoto2mMqf-SF04IrN3xswNvguAEt1W6_umGdtTf5-2X_ZFjK6SR7rVWPb9IKCLDBxO42d/w83-h66-p-k-no-nu/Screenshot%202023-10-11%20at%205.24.16%E2%80%AFAM.png"},
+    {title:"Lead Casting Call", sub:"Lead role opportunities", href:BLOG+"/2023/10/lead-casting-call-atlanta-updated.html", img:IMG_D}
+  ]);
+
+  // ---------- Tennessee ----------
+  renderCards("tn", [
+    {title:"Gage Talent Nashville", sub:"Nashville, TN", href:"https://www.gagetalent.com/casting.php?city=nashville", img:IMG_A},
+    {title:"Gage Talent Knoxville", sub:"Knoxville, TN", href:"https://www.gagetalent.com/casting.php?city=knoxville", img:IMG_A}
+  ]);
+
+  // ---------- Additional resources ----------
+  renderCards("extra", [
+    {title:"Stilwell Casting", sub:"Casting services", href:BLOG+"/2023/10/stiwell-casting-atlanta-updated.html", img:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg2Gp-O687DSAv0E9fH3cL2j1o6zDA7x1qo2-PjBwKUsH2CUEmfhojE9FnIY1b5t2QubAdT6slhur5-W1Yv3-xQndvSvAwBJ8D4kiLqknVDderuHXYFINiU1twpYkviYW8KpGyE23LClGgZJfH5NWya6YuoALclnjAzJg0m0M1-wieTTKIAyWFOBo1M93d_/w83-h66-p-k-no-nu/Screenshot%202023-10-11%20at%205.17.50%E2%80%AFAM.png"},
+    {title:"New Life Casting", sub:"Fresh opportunities", href:BLOG+"/2023/10/new-life-casting-atlanta-updated.html", img:"https://blogger.googleusercontent.com/img/a/AVvXsEiXfKc7_fOv_djTTW1l-wss9z4E3mHEOFUdygFVwGpPjBuzT6FhN7ii6O3KHXXrIITq68Mf-Xzjdzf79xvxMMVl4qxDqZi0wRPPAICvsDh3Vz0oCZBIplXLbwaQQqPY1hbpVftRAleajx8kBwEE_IaF0HKzzCCMXYwEP66jwhKUjnsCPcBVr2FRnkDUtHC5"},
+    {title:"The Southern Casting Call", sub:"Regional casting", href:BLOG+"/2023/11/the-southern-casting-call-atlanta.html", img:IMG_D},
+    {title:"Discussion Forum", sub:"Community discussions", href:BLOG+"/p/discussion-forum.html", img:IMG_C}
+  ]);
+
+  // ---------- Bottom directory ----------
+  renderActions("directory", [
+    {t:"Atlanta EVENTS",      i:"📅", c:"c-red",    href:"https://events.accessatlanta.com"},
+    {t:"Getting Started",     i:"🚀", c:"c-orange", href:BLOG+"/2022/03/getting-started-in-movie-and-tv-industry.html"},
+    {t:"Filmed in GA Clips",  i:"🎥", c:"c-blue",   href:BLOG+"/2023/12/behind-scenes-in-georgia-feature-films.html"},
+    {t:"Filmed in GA List",   i:"📜", c:"c-blue",   href:BLOG+"/2023/12/historic-past-films-and-tv-shows-filmed.html"},
+    {t:"Latest Movies &amp; TV", i:"📺", c:"c-green",  href:"https://videorival.com/mediahub.php"},
+    {t:"Reels Breakdown",     i:"🎞️", c:"c-green",  href:"https://www.youtube.com/shorts/voq2JAVVrSA"},
+    {t:"US News",             i:"📰", c:"c-orange", href:"https://theshopchannel.com/news"},
+    {t:"Entertainment News",  i:"⭐", c:"c-orange", href:BLOG+"/p/news-headlines.html"},
+    {t:"Movie Trailers",      i:"🍿", c:"c-blue",   href:"https://videorival.com/mediahub.php"},
+    {t:"Discover Music",      i:"🎧", c:"c-purple", href:"https://playlistduel.com"}
+  ]);
+
+  // ---------- Blogger feed (JSONP) ----------
+  function showrecentposts(json) {
+    const list = document.getElementById("newsList");
+    const entries = (json && json.feed && json.feed.entry) || [];
+    if (!entries.length) { list.innerHTML = '<li class="loading">No posts yet — check back soon.</li>'; return; }
+    list.innerHTML = entries.slice(0, 15).map(e => {
+      const link = (e.link || []).find(l => l.rel === "alternate");
+      return link ? `<li><a href="${esc(link.href)}">${esc(e.title.$t)}</a></li>` : "";
+    }).join("");
+  }
+  const feed = document.createElement("script");
+  feed.src = BLOG + "/feeds/posts/default?orderby=published&alt=json-in-script&callback=showrecentposts&max-results=15";
+  feed.onerror = () => { document.getElementById("newsList").innerHTML = '<li class="loading">Couldn\'t load news right now.</li>'; };
+  document.body.appendChild(feed);
+</script>
+</body>
+</html>
