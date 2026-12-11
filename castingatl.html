@@ -10,6 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+<!-- Font Awesome (sidebar/menu icons use "fas fa-*") -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z2EHHZB677"></script>
 <script>
@@ -31,6 +34,7 @@
     --accent-2: #8b5cf6;
     --accent-3: #22d3ee;
     --radius: 18px;
+    --drawer-bg: #12162a;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -50,18 +54,133 @@
       radial-gradient(50% 35% at 90% 10%, rgba(255,122,61,0.18), transparent 70%),
       radial-gradient(50% 40% at 50% 100%, rgba(34,211,238,0.10), transparent 70%);
   }
+  body.sidebar-open { overflow: hidden; }
   a { color: inherit; text-decoration: none; }
 
   #casting-app-wrapper { max-width: 1160px; margin: 0 auto; padding: 0 16px 40px; }
 
-  /* Top bar */
-  .topbar {
-    position: sticky; top: 0; z-index: 20;
-    margin: 0 -16px; padding: 14px 16px;
-    display: flex; align-items: center; justify-content: space-between;
-    background: rgba(11,13,20,0.72);
+  /* ===== Site header (sticky) ===== */
+  .header {
+    position: sticky; top: 0; z-index: 40;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "toggle title actions"
+      "menu   menu  menu";
+    align-items: center; gap: 6px 12px;
+    padding: 10px 16px 0;
+    background: rgba(11,13,20,0.82);
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
+  }
+  .header h1 { grid-area: title; margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu-toggle {
+    grid-area: toggle;
+    width: 42px; height: 42px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-size: 18px; cursor: pointer;
+    transition: background .15s;
+  }
+  .menu-toggle:hover { background: var(--surface-hover); }
+  .menu-toggle:focus-visible,
+  .sidebar a:focus-visible,
+  .scrollmenu a:focus-visible { outline: 2px solid var(--accent-3); outline-offset: 2px; }
+  .header-actions { grid-area: actions; display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+  .search-barmain { min-width: 0; }
+  .header-search-form { margin: 0; }
+  .header-search-input {
+    width: 100%; min-width: 0; max-width: 220px;
+    padding: 10px 14px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font: inherit; font-size: 14px;
+  }
+  .header-search-input::placeholder { color: var(--muted); }
+  .header-search-input:focus { outline: 2px solid var(--accent-3); outline-offset: 1px; }
+  .header-actions .header-search-input { width: 150px; }
+
+  .scrollmenu {
+    grid-area: menu;
+    display: flex; gap: 6px; overflow-x: auto; white-space: nowrap;
+    margin: 0 -16px; padding: 6px 16px 10px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .scrollmenu::-webkit-scrollbar { display: none; }
+  .scrollmenu a {
+    flex: none; font-size: 13px; font-weight: 600; color: #dfe3ef;
+    padding: 7px 12px; border-radius: 999px;
+    background: var(--surface); border: 1px solid transparent;
+    transition: background .15s, border-color .15s;
+  }
+  .scrollmenu a:hover { background: var(--surface-hover); border-color: var(--border); }
+
+  /* ===== Off-canvas sidebar ===== */
+  .header-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(0,0,0,0.55);
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .header-overlay.header-overlay-active { opacity: 1; pointer-events: auto; }
+
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 60;
+    width: min(300px, 85vw);
+    padding: 20px 14px 28px;
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--drawer-bg);
+    border-right: 1px solid var(--border);
+    box-shadow: 12px 0 40px rgba(0,0,0,0.45);
+    transform: translateX(-102%);
+    visibility: hidden; /* keeps closed links out of the tab order */
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+  .sidebar.sidebar-active {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform .25s ease, visibility 0s;
+  }
+  .sidebar:focus { outline: none; }
+  .sidebar h2 { margin: 0 0 14px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .sidebar h3 {
+    margin: 18px 0 8px; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+  }
+  .sidebar .header-search-input { max-width: none; }
+  .sidebar-category {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px; border-radius: 12px;
+    font-size: 14px; font-weight: 600; color: #e6e9f4;
+    transition: background .15s, color .15s;
+  }
+  .sidebar-category i { width: 20px; text-align: center; color: var(--accent); }
+  .sidebar-category:hover { background: var(--surface-hover); color: #fff; }
+  .sidebar hr { margin: 16px 0 12px; }
+  .sidebar > span { display: block; text-align: center; font-size: 12px; color: var(--muted); }
+
+  /* ===== Promo block from the shop template ===== */
+  .topbar { margin: 0 -16px; padding: 18px 16px 6px; }
+  .topbar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .top-promo-block, .top-promo-block-last { font-size: 14px; color: #dfe3ef; }
+  .top-promo-block h2 { margin: 0 0 10px; font-size: 18px; }
+  .top-promo-block-last small { color: var(--muted); }
+  .headimage img { max-width: 100%; height: auto; }
+  .button, .buttonmenu {
+    display: inline-block; margin: 4px 4px 4px 0; padding: 9px 16px;
+    border-radius: 10px; font-size: 13px; font-weight: 700; color: #fff;
+  }
+  .buttonblue  { background: #2563eb; }
+  .buttonred   { background: #e11d48; }
+  .buttongreen { background: #059669; }
+  @media (min-width: 820px) {
+    .topbar ul { grid-template-columns: 1fr 1fr 1.2fr; align-items: start; }
+  }
+
+  /* ===== App top bar (brand) ===== */
+  .app-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 0 4px;
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-logo {
@@ -191,6 +310,12 @@
   footer a { text-decoration: underline; text-underline-offset: 3px; }
   footer .links { margin-top: 6px; }
 
+  /* Small phones */
+  @media (max-width: 600px) {
+    .actions { grid-template-columns: repeat(2, 1fr); }
+    .header-actions .header-search-input { width: 120px; }
+  }
+
   /* Desktop */
   @media (min-width: 820px) {
     .hero { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 40px; padding-top: 48px; }
@@ -206,21 +331,162 @@
 </head>
 
 <body>
+
+<header class="header">
+  <button type="button" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-sidebar">
+    <i class="fas fa-bars" aria-hidden="true"></i>
+  </button>
+
+  <h1>🎬 CastingATL</h1>
+
+  <div class="header-actions">
+    <div class="search-barmain">
+      <form class="header-search-form" method="get" action="../search.php">
+        <input type="text" class="header-search-input" name="search" placeholder="Search" aria-label="Search">
+      </form>
+    </div>
+  </div>
+
+  <div class="scrollmenu">
+    <a href="https://theshopchannel.com/product/topproducts.php">Bestsellers</a>
+    <a href="https://theshopchannel.com/product/preorders">Preorders &amp; PreSales</a>
+    <a href="https://theshopchannel.com/product/deals.php">Gifts</a>
+    <a href="https://theshopchannel.com/product/deals.php">Deals</a>
+    <a href="https://theshopchannel.com/product/coupons.php">Coupons</a>
+    <a href="https://theshopchannel.com/product/autoparts.php">Auto Parts</a>
+    <a href="https://theshopchannel.com/product/traveldeals.php">Travel Deals</a>
+    <a href="https://theshopchannel.com/product/allpopularproducts.php">View All</a>
+  </div>
+</header>
+
+<!-- Overlay must exist in the DOM, otherwise the toggle script bails out -->
+<div class="header-overlay" aria-hidden="true"></div>
+
+<nav class="sidebar" id="site-sidebar" aria-label="Sidebar Navigation" tabindex="-1">
+  <h2>🎬 CastingATL</h2>
+
+  <div class="search-barmain">
+    <form class="header-search-form" method="get" action="../search.php">
+      <input type="text" class="header-search-input" name="search" placeholder="Search" aria-label="Search">
+    </form>
+  </div>
+
+  <h3>Categories</h3>
+  <a href="https://theshopchannel.com/product/topproducts.php" class="sidebar-category"><i class="fas fa-fire" aria-hidden="true"></i><span>Bestsellers</span></a>
+  <a href="https://theshopchannel.com/product/preorders" class="sidebar-category"><i class="fas fa-clock" aria-hidden="true"></i><span>Preorders &amp; PreSales</span></a>
+  <a href="https://theshopchannel.com/product/deals.php" class="sidebar-category"><i class="fas fa-tags" aria-hidden="true"></i><span>Deals</span></a>
+  <a href="https://theshopchannel.com/product/coupons.php" class="sidebar-category"><i class="fas fa-ticket-alt" aria-hidden="true"></i><span>Coupons</span></a>
+  <a href="https://theshopchannel.com/product/topelectronics.php" class="sidebar-category"><i class="fas fa-laptop" aria-hidden="true"></i><span>Electronics</span></a>
+  <a href="https://theshopchannel.com/product/topproducts.php" class="sidebar-category"><i class="fas fa-gamepad" aria-hidden="true"></i><span>Toys and Games</span></a>
+  <a href="https://theshopchannel.com/product/topproducts.php" class="sidebar-category"><i class="fas fa-gem" aria-hidden="true"></i><span>Collectibles</span></a>
+  <a href="https://theshopchannel.com/product/giftideas.php" class="sidebar-category"><i class="fas fa-gift" aria-hidden="true"></i><span>Gifts</span></a>
+  <a href="https://theshopchannel.com/product/sports.php" class="sidebar-category"><i class="fas fa-football-ball" aria-hidden="true"></i><span>Sports</span></a>
+  <a href="https://theshopchannel.com/product/beautyproducts.php" class="sidebar-category"><i class="fas fa-spa" aria-hidden="true"></i><span>Beauty</span></a>
+  <a href="https://theshopchannel.com/product/autoparts.php" class="sidebar-category"><i class="fas fa-car" aria-hidden="true"></i><span>Auto Parts</span></a>
+  <a href="https://theshopchannel.com/product/topproducts.php" class="sidebar-category"><i class="fas fa-paw" aria-hidden="true"></i><span>Pets</span></a>
+  <a href="https://theshopchannel.com/product/vitamins.php" class="sidebar-category"><i class="fas fa-heartbeat" aria-hidden="true"></i><span>Health</span></a>
+  <a href="https://theshopchannel.com/product/topproducts.php" class="sidebar-category"><i class="fas fa-home" aria-hidden="true"></i><span>Home and Garden</span></a>
+  <a href="https://theshopchannel.com/product/books.php" class="sidebar-category"><i class="fas fa-book" aria-hidden="true"></i><span>Books</span></a>
+  <a href="https://theshopchannel.com/product/allpopularproducts.php" class="sidebar-category"><i class="fas fa-th-large" aria-hidden="true"></i><span>View All</span></a>
+
+  <hr>
+  <span>TheShopChannel.com</span>
+</nav>
+
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".header-search-form").forEach(function (form) {
+      form.addEventListener("submit", function (event) {
+        const input = form.querySelector("input[name='search']");
+        if (!input || !input.value.trim()) {
+          alert("Please specify a product, form cannot be empty.");
+          event.preventDefault();
+        }
+      });
+    });
+
+    // ---------- Responsive sidebar ----------
+    const menuToggle = document.querySelector(".menu-toggle");
+    const sidebar = document.querySelector(".sidebar");
+    let headerOverlay = document.querySelector(".header-overlay");
+
+    // Safety net: create the overlay if the markup is ever missing
+    if (!headerOverlay) {
+      headerOverlay = document.createElement("div");
+      headerOverlay.className = "header-overlay";
+      headerOverlay.setAttribute("aria-hidden", "true");
+      document.body.appendChild(headerOverlay);
+    }
+
+    function setSidebarState(isOpen) {
+      if (!menuToggle || !sidebar) return;
+      sidebar.classList.toggle("sidebar-active", isOpen);
+      headerOverlay.classList.toggle("header-overlay-active", isOpen);
+      document.body.classList.toggle("sidebar-open", isOpen);
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+      const icon = menuToggle.querySelector("i");
+      if (icon) {
+        icon.classList.toggle("fa-bars", !isOpen);
+        icon.classList.toggle("fa-times", isOpen);
+      }
+      if (isOpen) {
+        sidebar.focus({ preventScroll: true });
+      }
+    }
+
+    if (menuToggle && sidebar) {
+      menuToggle.addEventListener("click", function () {
+        setSidebarState(!sidebar.classList.contains("sidebar-active"));
+      });
+
+      headerOverlay.addEventListener("click", function () {
+        setSidebarState(false);
+      });
+
+      // Close after choosing a link (covers same-page/anchor navigation)
+      sidebar.addEventListener("click", function (event) {
+        if (event.target.closest("a")) setSidebarState(false);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && sidebar.classList.contains("sidebar-active")) {
+          setSidebarState(false);
+          menuToggle.focus();
+        }
+      });
+    }
+
+    const themeToggle = document.querySelector(".theme-toggle");
+    if (themeToggle) {
+      themeToggle.addEventListener("click", function () {
+        const pressed = themeToggle.getAttribute("aria-pressed") === "true";
+        themeToggle.setAttribute("aria-pressed", String(!pressed));
+        document.body.classList.toggle("alt-theme", !pressed);
+      });
+    }
+
+    document.querySelectorAll("img").forEach(function (img) {
+      if (img.src && img.src.includes("s-l140")) {
+        img.src = img.src.replace(/s-l140/g, "s-l240");
+      }
+      if (img.closest(".product-item, .item, #items")) {
+        img.classList.add("zoom-hover");
+      }
+    });
+  });
+</script>
+
+
+
+
 <div id="casting-app-wrapper">
 
-  <!-- Top bar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">🎞️</div>
-      <div>
-        <h1>Casting ATL</h1>
-        <p>Latest Casting Notices</p>
-      </div>
-    </div>
-    <div class="live"><i></i> Updated daily</div>
-  </header>
-
-  <!-- Hero -->
+  <!-- Brand bar (renamed from .topbar so it no longer collides with the shop promo .topbar) -->
+  
+    <!-- Hero -->
   <section class="hero">
     <div class="hero-copy">
       <h2>Get cast in <span class="grad">Movies</span>, <span>Commercials</span>, &amp; <span>TV</span>.</h2>
