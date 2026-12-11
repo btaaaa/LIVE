@@ -401,9 +401,9 @@
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".header-search-form").forEach(function (form) {
       form.addEventListener("submit", function (event) {
-        const input = form.querySelector("input[name='search']");
+        const input = form.querySelector("input[name='q']");
         if (!input || !input.value.trim()) {
-          alert("Please specify a product, form cannot be empty.");
+          alert("Please specify a search, form cannot be empty.");
           event.preventDefault();
         }
       });
