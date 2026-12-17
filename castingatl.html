@@ -558,13 +558,20 @@
     <div class="actionstrio" id="directory"></div>
   </section>
 
-    <section class="section">
+   <section class="section">
     <div class="section-head"><h2>Sponsors</h2></div>
-    <div class="news" id="sponsors"></div>
-      <ul id="newsList">
-        <li><a href="https://kennesawauctions.com">Kennesaw Auctions and Consignment</a></li>
-      </ul>
+    <div class="actionstrio" id="sponsors"></div>
   </section>
+
+
+    <!-- Share / copy -->
+  <div class="footer-actions">
+    <a class="btn-ghost" href="https://bigtopapps.com/app_castingatl.php"><i class="fa fa-share-alt"></i> Share CATL</a>
+    <button type="button" class="btn-ghost" id="copy-btn">Copy</button>
+  </div>
+  <p class="copy-text" id="text-to-copy">Casting Calls in one App! https://bigtopapps.com/applink_catl</p>
+</div>
+  
 
   <footer>
     © 2026 CastingATL · <a href="https://livedatalink.com" target="_blank" rel="noopener">LiveDataLink.com</a>
@@ -665,6 +672,11 @@
     {t:"Listen To Podcasts",      i:"🎧", c:"c-green", href:"https://playlistduel.com/podcasts.php"}
   ]);
 
+   renderActions("sponsors", [
+    {t:"Kennesaw Auctions",      i:"📅", c:"c-red",    href:"https://kennesawauctions.com"},
+    {t:"TheShopChannel",     i:"🚀", c:"c-orange", href:"https://theshopchannel.com"}
+  ]);
+
   // ---------- Blogger feed (JSONP) ----------
   function showrecentposts(json) {
     const list = document.getElementById("newsList");
@@ -680,5 +692,26 @@
   feed.onerror = () => { document.getElementById("newsList").innerHTML = '<li class="loading">Couldn\'t load news right now.</li>'; };
   document.body.appendChild(feed);
 </script>
+
+  
+
+
+<script>
+/* ---------- Copy button ---------- */
+(function () {
+  const copyBtn = document.getElementById('copy-btn');
+  const textElement = document.getElementById('text-to-copy');
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(textElement.innerText);
+      copyBtn.innerText = 'Copied!';
+      setTimeout(() => { copyBtn.innerText = 'Copy'; }, 2000);
+    } catch (err) {
+      console.error('Failed to copy text: ', err);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
